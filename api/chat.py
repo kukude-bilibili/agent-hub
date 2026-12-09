@@ -29,6 +29,7 @@ import mimetypes
 import os
 import time
 import uuid
+from collections.abc import AsyncGenerator
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
@@ -37,6 +38,7 @@ from pydantic import BaseModel, Field
 
 from core import config, quota, session as store, upload
 from core.auth import get_current_user
+from core.chat_metrics import ChatContextMetrics
 from core.llm import get_llm, get_vision_llm
 from core import scenarios as scenarios_mod
 from kb import pipelines
@@ -255,14 +257,22 @@ class _Acc:
         self.error: str | None = None
 
 
-async def _stream_llm(llm, messages, request: Request, acc: _Acc) -> None:
+async def _stream_llm(
+    llm,
+    messages,
+    request: Request,
+    acc: _Acc,
+    metrics: ChatContextMetrics | None = None,
+) -> AsyncGenerator[str, None]:
     """逐 token 产出增量 SSE。
 
     早期实现每帧回传"累计全文"，千 token 的回答会产生 O(n²) 的传输量；
     这里只发 delta，由前端自己累加。
     """
     try:
-        async for chunk in llm.astream(messages):
+        options = {"config": {"callbacks": [metrics]}} if metrics is not None else {}
+        stream = llm.astream(messages, **options)
+        async for chunk in stream:
             if await request.is_disconnected():
                 return
             delta = chunk.content or ""
@@ -286,6 +296,7 @@ async def _stream_llm(llm, messages, request: Request, acc: _Acc) -> None:
 
 @router.post("/stream")
 async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get_current_user)) -> StreamingResponse:
+    metrics = ChatContextMetrics(len(req.question)) if config.CHAT_CONTEXT_METRICS else None
     # 限流 + 每日问答额度。放在 event_generator 外面是对的：
     # 流一旦开始，响应头（200）就发出去了，那时候再想回 429 已经来不及，
     # 只会变成一条断掉的 SSE 流，前端读不出任何提示。
@@ -308,6 +319,7 @@ async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get
     # RAG 模式如果知识库不存在 → 降级为 agent
     if mode == "rag" and not kb_exists:
         mode = "agent"
+    has_image = _has_image(req.attachments)
 
     # 解析用户地理定位，两种来源都要接住（天气/本地问答免手输城市）：
     #   ① 浏览器定位（HTTPS / localhost 才可用）→ 带 lat/lon，精度最高
@@ -344,7 +356,7 @@ async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get
     await asyncio.to_thread(store.add_message, uid, req.sid, "user", req.question)
     should_gen_title = (await asyncio.to_thread(store.count_messages, uid, req.sid)) <= 2
 
-    async def event_generator() -> None:
+    async def event_generator() -> AsyncGenerator[str, None]:
         refs_md = ""
 
         # 标题只依赖用户问题（提示词里答案根本没用到），所以一开始就和答案流式
@@ -359,7 +371,7 @@ async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get
             title_task.add_done_callback(_BG_TASKS.discard)
 
         # ---- 0. 图片理解模式：有图片附件时用视觉模型直接回答 ----
-        if _has_image(req.attachments):
+        if has_image:
             yield _sse("status", {"text": "图片理解模式，正在分析图片..."})
             # RAG 模式下顺带检索知识库，拼入文本
             vision_question = req.question
@@ -396,10 +408,14 @@ async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get
                 elif m["role"] == "assistant":
                     messages.append(AIMessage(content=m["content"]))
             messages.append(_build_vision_user_message(vision_question, req.attachments))
+            if metrics is not None:
+                metrics.retrieval_context_chars = len(vision_question) - len(req.question)
 
             acc = _Acc()
             try:
-                async for frame in _stream_llm(get_vision_llm(max_tokens=2048), messages, request, acc):
+                async for frame in _stream_llm(
+                    get_vision_llm(max_tokens=2048), messages, request, acc, metrics,
+                ):
                     yield frame
             except Exception as e:
                 yield _sse("error", {"detail": describe_api_error(e)})
@@ -456,6 +472,8 @@ async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get
                         "kb_id": kb_id if (kb_id and kb_exists) else None,
                     },
                 }
+                if metrics is not None:
+                    config_["callbacks"] = [metrics]
                 full_text = ""
 
                 # stream_mode=["updates","messages"] 事件为 (mode字符串, payload)
@@ -549,10 +567,14 @@ async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get
             # 复用上面已经检索到的结果，不重复检索（早期实现在这里又检了一次，
             # 而且用的是默认 top_k，等于前端调的检索条数被悄悄忽略）
             messages = await _build_messages(uid, req.sid, req.question, kb_id, docs_scores, grounding, req.scenario)
+            if metrics is not None:
+                metrics.retrieval_context_chars = len(messages[-1].content) - len(req.question)
 
             acc = _Acc()
             try:
-                async for frame in _stream_llm(get_llm(max_tokens=2048), messages, request, acc):
+                async for frame in _stream_llm(
+                    get_llm(max_tokens=2048), messages, request, acc, metrics,
+                ):
                     yield frame
             except Exception as e:
                 yield _sse("error", {"detail": describe_api_error(e)})
@@ -575,7 +597,9 @@ async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get
 
             acc = _Acc()
             try:
-                async for frame in _stream_llm(get_llm(max_tokens=2048), messages, request, acc):
+                async for frame in _stream_llm(
+                    get_llm(max_tokens=2048), messages, request, acc, metrics,
+                ):
                     yield frame
             except Exception as e:
                 yield _sse("error", {"detail": describe_api_error(e)})
@@ -601,7 +625,10 @@ async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get
             "message_id": msg_id,
         })
 
-    return StreamingResponse(event_generator(), media_type="text/event-stream", headers=SSE_HEADERS)
+    stream = event_generator()
+    if metrics is not None:
+        stream = metrics.observe(stream, "vision" if has_image else mode)
+    return StreamingResponse(stream, media_type="text/event-stream", headers=SSE_HEADERS)
 
 
 # ==================== 辅助 ====================

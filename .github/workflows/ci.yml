@@ -38,4 +38,5 @@ jobs:
                  tests/test_retrieve_select.py \
                  tests/test_pipelines_concurrency.py \
                  tests/test_agent_checkpointer.py \
+                 tests/test_chat_context_metrics.py \
                  tests/test_agent_guard.py -q
