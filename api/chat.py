@@ -42,6 +42,7 @@ from core.chat_metrics import ChatContextMetrics
 from core.llm import get_llm, get_vision_llm
 from core import scenarios as scenarios_mod
 from kb import pipelines
+from kb.rag_context import NO_INCLUDED_EVIDENCE, followup_query, pack_references
 from kb.rag_core import SYSTEM_PROMPT, assess_grounding, describe_api_error, grounding_note
 
 # 默认要登录：整组路由统一挂鉴权，新增端点时不会漏
@@ -353,7 +354,9 @@ async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get
         elif city:
             location_ctx = {"city": city}
 
-    await asyncio.to_thread(store.add_message, uid, req.sid, "user", req.question)
+    current_message_id = await asyncio.to_thread(
+        store.add_message, uid, req.sid, "user", req.question,
+    )
     should_gen_title = (await asyncio.to_thread(store.count_messages, uid, req.sid)) <= 2
 
     async def event_generator() -> AsyncGenerator[str, None]:
@@ -541,12 +544,22 @@ async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get
         elif mode == "rag":
             yield _sse("status", {"text": f"RAG 模式，正在检索知识库（{kb_id}）..."})
             try:
+                history = (await asyncio.to_thread(
+                    store.get_messages, uid, req.sid,
+                    include_system=False, through_message_id=current_message_id,
+                ))[:-1]
+                query = (
+                    followup_query(req.question, history)
+                    if config.RAG_FOLLOWUP_CONTEXT else req.question
+                )
                 pipe = await asyncio.to_thread(pipelines.get_or_create, uid, kb_id)
-                docs_scores = await asyncio.to_thread(pipe.retrieve_with_score, req.question, req.top_k)
+                candidates = await asyncio.to_thread(pipe.retrieve_with_score, query, req.top_k)
             except Exception as e:
                 yield _sse("error", {"detail": describe_api_error(e)})
                 return
 
+            docs_scores, references = pack_references(candidates, config.RAG_REFERENCE_CHAR_BUDGET)
+            evidence_skipped = bool(candidates and not docs_scores)
             grounding: dict | None = None
             if docs_scores:
                 refs_md = pipe._format_refs(docs_scores)
@@ -561,12 +574,14 @@ async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get
                 else:
                     yield _sse("status", {"text": f"检索到 {len(docs_scores)} 条片段"})
             else:
-                yield _sse("status", {"text": "知识库未命中"})
+                status = "检索到的片段超出本轮资料预算" if evidence_skipped else "知识库未命中"
+                yield _sse("status", {"text": status})
 
             yield _sse("status", {"text": "正在生成答案..."})
-            # 复用上面已经检索到的结果，不重复检索（早期实现在这里又检了一次，
-            # 而且用的是默认 top_k，等于前端调的检索条数被悄悄忽略）
-            messages = await _build_messages(uid, req.sid, req.question, kb_id, docs_scores, grounding, req.scenario)
+            messages = _build_rag_messages(
+                history, req.question, references, grounding, req.scenario,
+                evidence_skipped=evidence_skipped,
+            )
             if metrics is not None:
                 metrics.retrieval_context_chars = len(messages[-1].content) - len(req.question)
 
@@ -633,33 +648,26 @@ async def chat_stream(req: ChatRequest, request: Request, uid: str = Depends(get
 
 # ==================== 辅助 ====================
 
-async def _build_messages(
-    owner: str, sid: str, question: str, kb_id: str | None, docs_scores, grounding: dict | None = None,
+def _build_rag_messages(
+    history: list[dict],
+    question: str,
+    references: str,
+    grounding: dict | None = None,
     scenario: str | None = None,
+    *,
+    evidence_skipped: bool = False,
 ) -> list:
-    """组装 LLM 输入：历史 + 已检索到的参考资料。
-
-    docs_scores 由调用方检索一次后传入，这里不再重复检索，
-    避免用户设置的 top_k 被默认值覆盖、也省掉一次 embedding 请求。
-
-    grounding 是调用方算好的依据强度判定。weak=true 时追加一段"别硬答"的约束——
-    系统提示词里的通用规则太软，模型看到 prompt 里真有几段资料，
-    哪怕相似度只有 0.3 也会顺着往下编；单独再压一遍才压得住。
-    """
-    history_raw = (await asyncio.to_thread(store.get_messages, owner, sid, include_system=False))[:-1]
+    """组装模型输入，引用文本与前端展示使用同一批已选片段。"""
     messages = []
-    references = ""
-    if kb_id and docs_scores:
-        references = "\n\n".join(
-            f"[{i + 1}] （来源：{d.metadata.get('source', '?')}）\n{d.page_content}"
-            for i, (d, _) in enumerate(docs_scores)
-        )
     if references:
-        system = SYSTEM_PROMPT + grounding_note(grounding or {}) + scenarios_mod.get_scenario_prompt(scenario)
+        system = SYSTEM_PROMPT + grounding_note(grounding or {})
     else:
-        system = "你是一个友好、专业的 AI 助手。用中文简洁作答。" + scenarios_mod.get_scenario_prompt(scenario)
+        system = "你是一个友好、专业的 AI 助手。用中文简洁作答。"
+        if evidence_skipped:
+            system += NO_INCLUDED_EVIDENCE
+    system += scenarios_mod.get_scenario_prompt(scenario)
     messages.append(SystemMessage(content=system))
-    for m in history_raw:
+    for m in history:
         if m["role"] == "user":
             messages.append(HumanMessage(content=m["content"]))
         elif m["role"] == "assistant":

@@ -288,6 +288,8 @@ def get_messages(
     sid: str,
     limit_turns: int = MAX_HISTORY_TURNS,
     include_system: bool = True,
+    *,
+    through_message_id: int | None = None,
 ) -> list[dict]:
     """取会话消息历史（按时间正序）。不是自己的会话直接返回空列表。
 
@@ -299,6 +301,7 @@ def get_messages(
         sid: 会话 id
         limit_turns: 最多保留的对话轮数（每轮 = user + assistant），None 表示不限
         include_system: 是否包含 system 消息
+        through_message_id: 可选的消息 ID 上界，包含该消息
 
     Returns:
         [{role, content, created_at}, ...]
@@ -308,6 +311,10 @@ def get_messages(
         "FROM messages m JOIN conversations c ON m.conversation_id = c.id "
         "WHERE m.conversation_id = ? AND c.owner_id = ?"
     )
+    params: list[str | int] = [sid, owner]
+    if through_message_id is not None:
+        join += " AND m.id <= ?"
+        params.append(through_message_id)
     with _get_conn() as conn:
         if limit_turns and limit_turns > 0:
             # 只取尾部：长会话全量载入既慢又占内存，而窗口截断只要最近
@@ -316,12 +323,12 @@ def get_messages(
             cap = limit_turns * 2 + 10
             rows = conn.execute(
                 f"SELECT * FROM (SELECT {cols} {join} ORDER BY m.id DESC LIMIT ?) ORDER BY id ASC",
-                (sid, owner, cap),
+                (*params, cap),
             ).fetchall()
         else:
             rows = conn.execute(
                 f"SELECT {cols} {join} ORDER BY m.id ASC",
-                (sid, owner),
+                params,
             ).fetchall()
 
     msgs = [dict(r) for r in rows]

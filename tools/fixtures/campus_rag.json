@@ -1,0 +1,287 @@
+{
+  "chunks": {
+    "physics-time": "狭义相对论。时间膨胀关系为 Δt＝γΔτ，γ＝1/√(1−v²/c²)。两事件在同一参考系的同一位置发生，该系时钟测得的间隔 Δτ 叫固有时间。其他惯性系测得的间隔更长。适用条件是惯性参考系，不能把不同地点两只钟的读数差直接当作固有时间。",
+    "physics-length": "长度收缩。静止于尺子的参考系量得固有长度 L₀。相对于尺运动的观察者必须在自己的参考系同时测量两端位置，得到 L＝L₀/γ。横向长度不变，只有平行于相对运动方向的分量收缩。",
+    "physics-photo": "光电效应。用单色光照射金属，若 hν≥W 可激发光电子。最大初动能满足 K_max＝hν−W。若阴极和阳极之间施加反向电压，则 eU_s＝K_max，U_s 取遏止电压的绝对值。光强通常改变饱和电流，频率保持不变时不改变最大初动能。",
+    "physics-compton": "康普顿散射。把靶电子近似为最初静止的自由电子，散射后光子的波长改变量 Δλ＝h/(m_ec)·(1−cosθ)。θ 是入射光方向到出射光方向的夹角。反向散射时波长达到最大改变量。该公式不能与光电效应的逸出功关系混用。",
+    "physics-hydrogen": "氢原子跃迁。能级 E_n＝−13.6 eV/n²。由高能级 n_i 到较低能级 n_f 发射光子，光子能量是 E_i−E_f。若讨论从同一个初态直接跃迁，最低终态 n_f＝1 对应最大能量和最短波长。",
+    "python-json": "Python json。json.load(fp) 从文件对象读取 JSON。json.loads(s) 解析字符串。json.dump(obj, fp) 把对象编码并写入文件，返回值不是 JSON 字符串。json.dumps(obj) 返回字符串。保留汉字可传 ensure_ascii=False。",
+    "python-csv": "Python csv。用 csv.DictReader(file) 读取带表头的 CSV，每次迭代给出列名到单元格字符串的映射。选取指定列可以用字典推导式。需要管理文件编码和换行，常见写法为 open(path, encoding='utf-8', newline='')。",
+    "python-group": "pandas 分组。先执行 df.groupby('class')['score']，再调用 mean() 就按班级计算平均分。缺失分数的处理遵从所用聚合函数。count() 排除缺失值，size() 计入每组行数。",
+    "python-excel": "pandas 读 Excel。pd.read_excel(path, sheet_name='成绩') 读取指定工作表。sheet_name=None 会读出所有工作表并返回字典。表头可用 header 指定，usecols 可以限制列。",
+    "python-except": "Python 异常。访问列表越界会抛 IndexError。字典中直接索引缺失的键会抛 KeyError。int('abc') 的输入类型合法但内容无效，抛 ValueError。1 / 0 抛 ZeroDivisionError。",
+    "stats-ci": "置信区间。频率学派对固定总体均值不赋予一个已构造区间内的概率。95% 置信度表示重复抽样并用同一构造方法获得的区间，大约 95% 包含真实总体参数。总体标准差未知且满足对应假设时用 t 区间。",
+    "stats-regression": "带截距的最小二乘线性回归。总平方和 SST 衡量观测值相对样本均值的总变异。回归平方和 SSR 衡量拟合值相对均值的变异，残差平方和 SSE 衡量观测值到拟合值的差。SST＝SSR＋SSE。若有 k 个自变量，MSR＝SSR/k，MSE＝SSE/(n−k−1)。",
+    "stats-ar": "平稳 AR(p) 模型。理想理论自相关函数 ACF 拖尾，偏自相关函数 PACF 在 p 阶后截尾。有限样本中的样本相关系数会波动。辨识之前需检查平稳性，并在拟合后检查残差。",
+    "stats-ma": "MA(q) 模型。理论 ACF 在 q 阶之后截尾，PACF 通常拖尾。样本自相关并非严格等于零，用置信带和多种诊断综合辨识。拟合后可检验残差是否近似白噪声。",
+    "stats-bayes": "贝叶斯公式。先验 P(A) 乘以似然 P(B|A)，再除以证据概率 P(B)，得到 P(A|B)。计算 P(B) 时可以用互斥完备事件划分后按全概率公式求和。",
+    "stats-binomial": "二项分布。独立重复试验固定 n 次，各试验成功概率 p 相同。成功次数 X 的均值为 np，方差为 np(1−p)。恰好 k 次成功的概率用组合数乘以 p^k 与 (1−p)^(n−k)。",
+    "policy-library": "校园图书馆空间预约。预约成功后需要签到。纸质借阅逾期按系统通知处理，空间超时未签到则释放座位。馆际互借通过本馆服务台申请。三项规则各自处理，不能互相替用。",
+    "python-encoding": "文件读取时的编码选项。open(path, 'r', encoding='utf-8') 把字节按 UTF-8 解码为字符串。读取错误可能提示 UnicodeDecodeError。write 接受文本或字节取决于文件模式。",
+    "appendix": "课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。课程开放题评分细则。题目提供两组独立样本，方差未知且不要求相等。指定解法为 Welch t 检验。这个条件适用于本题的两组数据。附件给出了历史班级记录和表格占位。附件给出了历史班级记录和表格占位。附件给出了历史班级记录和表格占位。附件给出了历史班级记录和表格占位。附件给出了历史班级记录和表格占位。附件给出了历史班级记录和表格占位。附件给出了历史班级记录和表格占位。附件给出了历史班级记录和表格占位。最终必须报告近似自由度并以双侧 p 值判断。"
+  },
+  "cases": [
+    {
+      "id": "f01",
+      "group": "followup",
+      "question": "上面公式里的固有时间是哪只钟测的？",
+      "previous": "狭义相对论的时间膨胀公式怎么读？",
+      "required": [
+        "physics-time"
+      ]
+    },
+    {
+      "id": "f02",
+      "group": "followup",
+      "question": "那这个横向方向也要乘变换系数吗？",
+      "previous": "长度收缩如何根据运动方向计算？",
+      "required": [
+        "physics-length"
+      ]
+    },
+    {
+      "id": "f03",
+      "group": "followup",
+      "question": "这道题的电压要取绝对值吗？",
+      "previous": "关于光电效应的遏止电压，怎样求最大初动能？",
+      "required": [
+        "physics-photo"
+      ]
+    },
+    {
+      "id": "f04",
+      "group": "followup",
+      "question": "那它在哪个角度达到最大？",
+      "previous": "康普顿散射的波长改变量怎么算？",
+      "required": [
+        "physics-compton"
+      ]
+    },
+    {
+      "id": "f05",
+      "group": "followup",
+      "question": "这个最小值是怎么选出来的？",
+      "previous": "氢原子跃迁中如何确定最短波长？",
+      "required": [
+        "physics-hydrogen"
+      ]
+    },
+    {
+      "id": "f06",
+      "group": "followup",
+      "question": "那这个函数要传文件对象吗？",
+      "previous": "Python 的 json.dump 如何将对象写入 JSON 文档？",
+      "required": [
+        "python-json"
+      ]
+    },
+    {
+      "id": "f07",
+      "group": "followup",
+      "question": "上面读出来的每一行是什么类型？",
+      "previous": "csv.DictReader 如何读取带表头的 CSV？",
+      "required": [
+        "python-csv"
+      ]
+    },
+    {
+      "id": "f08",
+      "group": "followup",
+      "question": "这个 count 和 size 一样吗？",
+      "previous": "pandas 分组时如何按 class 对 score 聚合？",
+      "required": [
+        "python-group"
+      ]
+    },
+    {
+      "id": "f09",
+      "group": "followup",
+      "question": "刚才的模型是哪一个拖尾？",
+      "previous": "怎样用 ACF 和 PACF 识别 MA(q) 模型？",
+      "required": [
+        "stats-ma"
+      ]
+    },
+    {
+      "id": "f10",
+      "group": "followup",
+      "question": "上一步分母怎么计算？",
+      "previous": "计算贝叶斯后验用到哪些概率？",
+      "required": [
+        "stats-bayes"
+      ]
+    },
+    {
+      "id": "f11",
+      "group": "followup",
+      "question": "为什么这里 n−k−1？",
+      "previous": "线性回归的残差平方和怎样得到 MSE？",
+      "required": [
+        "stats-regression"
+      ]
+    },
+    {
+      "id": "f12",
+      "group": "followup",
+      "question": "为什么它的方差不是 np？",
+      "previous": "二项分布的均值与方差有什么区别？",
+      "required": [
+        "stats-binomial"
+      ]
+    },
+    {
+      "id": "s01",
+      "group": "standalone",
+      "question": "如何把数据框里的成绩按班级分组求平均？",
+      "previous": "康普顿散射怎么计算？",
+      "required": [
+        "python-group"
+      ]
+    },
+    {
+      "id": "s02",
+      "group": "standalone",
+      "question": "换题。如何判断平稳 AR(p) 模型的阶数？",
+      "previous": "你能讲讲 MA(q) 模型吗？",
+      "required": [
+        "stats-ar"
+      ]
+    },
+    {
+      "id": "s03",
+      "group": "standalone",
+      "question": "读取 Excel 中名为成绩的工作表应该用什么参数？",
+      "previous": "刚才说的 csv.DictReader 返回什么？",
+      "required": [
+        "python-excel"
+      ]
+    },
+    {
+      "id": "s04",
+      "group": "standalone",
+      "question": "字典键不存在会抛出什么异常？",
+      "previous": "解释置信度的频率学派含义。",
+      "required": [
+        "python-except"
+      ]
+    },
+    {
+      "id": "s05",
+      "group": "standalone",
+      "question": "950 次构造的区间覆盖总体参数是置信度什么意思？",
+      "previous": "讲讲二项分布的条件。",
+      "required": [
+        "stats-ci"
+      ]
+    },
+    {
+      "id": "s06",
+      "group": "standalone",
+      "question": "图书馆预约座位超时未签到怎么办？",
+      "previous": "读取 Excel 工作表的参数是什么？",
+      "required": [
+        "policy-library"
+      ]
+    },
+    {
+      "id": "s07",
+      "group": "standalone",
+      "question": "为什么直接打开文本有 UnicodeDecodeError？",
+      "previous": "说说 json.dumps 的序列化选项。",
+      "required": [
+        "python-encoding"
+      ]
+    },
+    {
+      "id": "s08",
+      "group": "standalone",
+      "question": "这个问题换成康普顿散射：散射光波长如何变化？",
+      "previous": "讲讲氢原子辐射最短波长。",
+      "required": [
+        "physics-compton"
+      ]
+    },
+    {
+      "id": "s09",
+      "group": "standalone",
+      "question": "这道题是新的，给出二项分布方差。",
+      "previous": "置信区间的重复抽样解释？",
+      "required": [
+        "stats-binomial"
+      ]
+    },
+    {
+      "id": "s10",
+      "group": "standalone",
+      "question": "这个文件的字符集识别失败怎么处理？",
+      "previous": "字典键不存在是什么错误？",
+      "required": [
+        "python-encoding"
+      ]
+    },
+    {
+      "id": "b01",
+      "group": "multi_evidence",
+      "question": "对比时间膨胀与长度收缩分别在什么条件下测量。",
+      "required": [
+        "physics-time",
+        "physics-length"
+      ]
+    },
+    {
+      "id": "b02",
+      "group": "multi_evidence",
+      "question": "光电效应中的遏止电压与康普顿散射的波长改变量如何区分？",
+      "required": [
+        "physics-photo",
+        "physics-compton"
+      ]
+    },
+    {
+      "id": "b03",
+      "group": "multi_evidence",
+      "question": "考试题如何区分 AR(p) 和 MA(q) 的 ACF 与 PACF？",
+      "required": [
+        "stats-ar",
+        "stats-ma"
+      ]
+    },
+    {
+      "id": "b04",
+      "group": "multi_evidence",
+      "question": "如何用 csv.DictReader 读取并用 json.dump 保存在文件？",
+      "required": [
+        "python-csv",
+        "python-json"
+      ]
+    },
+    {
+      "id": "b05",
+      "group": "long_evidence",
+      "question": "根据课程开放题细则，Welch t 检验需要报告什么？",
+      "required": [
+        "appendix"
+      ]
+    },
+    {
+      "id": "n01",
+      "group": "unanswerable",
+      "question": "学校食堂下周二早餐几点开始？",
+      "previous": "说说图书馆空间预约。",
+      "required": []
+    },
+    {
+      "id": "n02",
+      "group": "unanswerable",
+      "question": "上面的班级导师办公电话是多少？",
+      "previous": "成绩表如何按 class 求平均？",
+      "required": []
+    },
+    {
+      "id": "n03",
+      "group": "unanswerable",
+      "question": "设备故障报修是否必须有发票原件？",
+      "required": []
+    }
+  ]
+}

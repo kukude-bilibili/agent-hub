@@ -1,0 +1,150 @@
+[
+  {
+    "id": "hf01",
+    "group": "followup",
+    "question": "那这个 f 参数可以直接填文件名吗？",
+    "previous": "为什么 json.dump 写文件时还要传文件对象？",
+    "required": [
+      "python-json"
+    ]
+  },
+  {
+    "id": "hf02",
+    "group": "followup",
+    "question": "刚才说的两个平方和哪一个量的是残差？",
+    "previous": "回归模型的 SST 分解如何写？",
+    "required": [
+      "stats-regression"
+    ]
+  },
+  {
+    "id": "hf03",
+    "group": "followup",
+    "question": "这一步为什么不能用固定的总体标准差？",
+    "previous": "总体标准差未知时怎样构造均值置信区间？",
+    "required": [
+      "stats-ci"
+    ]
+  },
+  {
+    "id": "hf04",
+    "group": "followup",
+    "question": "上面这个角度的余弦要取多少？",
+    "previous": "康普顿散射发生反向散射时波长变化最大吗？",
+    "required": [
+      "physics-compton"
+    ]
+  },
+  {
+    "id": "hf05",
+    "group": "followup",
+    "question": "为什么只能动这一个分量？",
+    "previous": "长度收缩中横着放的边会变短吗？",
+    "required": [
+      "physics-length"
+    ]
+  },
+  {
+    "id": "hf06",
+    "group": "followup",
+    "question": "那这个还会拖尾吗？",
+    "previous": "MA(q) 的偏自相关函数怎样变化？",
+    "required": [
+      "stats-ma"
+    ]
+  },
+  {
+    "id": "hf07",
+    "group": "followup",
+    "question": "那它的返回值是什么？",
+    "previous": "使用 pd.read_excel 时把 sheet_name 设为 None 有什么作用？",
+    "required": [
+      "python-excel"
+    ]
+  },
+  {
+    "id": "hs01",
+    "group": "standalone",
+    "question": "请问调用 json.loads 读取的是字符串还是文件？",
+    "previous": "刚才读的是 Excel 文件。",
+    "required": [
+      "python-json"
+    ]
+  },
+  {
+    "id": "hs02",
+    "group": "standalone",
+    "question": "这道题是新的，问独立重复试验的成功次数怎么求期望。",
+    "previous": "用贝叶斯公式解释后验。",
+    "required": [
+      "stats-binomial"
+    ]
+  },
+  {
+    "id": "hs03",
+    "group": "standalone",
+    "question": "刚才的主题先放一放，问光电效应的光强有哪些影响。",
+    "previous": "刚才我们讨论的是如何求长度收缩。",
+    "required": [
+      "physics-photo"
+    ]
+  },
+  {
+    "id": "hs04",
+    "group": "standalone",
+    "question": "图书馆未签到时预约什么时候失效？",
+    "previous": "电子逸出功是什么？",
+    "required": [
+      "policy-library"
+    ]
+  },
+  {
+    "id": "hs05",
+    "group": "standalone",
+    "question": "pandas 读取成绩表中只要学号和分数两列，选哪个参数？",
+    "previous": "如何按 class 对 score 做 count？",
+    "required": [
+      "python-excel"
+    ]
+  },
+  {
+    "id": "hs06",
+    "group": "standalone",
+    "question": "这个学期用 Python open 读中文为什么要指定 utf-8？",
+    "previous": "pandas 读取 Excel 指定表名的写法。",
+    "required": [
+      "python-encoding"
+    ]
+  },
+  {
+    "id": "hb01",
+    "group": "multi_evidence",
+    "question": "对比频率学派的置信区间与贝叶斯公式中固定参数和条件概率的理解。",
+    "required": [
+      "stats-bayes",
+      "stats-ci"
+    ]
+  },
+  {
+    "id": "hb02",
+    "group": "multi_evidence",
+    "question": "整理课堂题，分别用 csv.DictReader 和 pandas read_excel 读取带表头的列表。",
+    "required": [
+      "python-csv",
+      "python-excel"
+    ]
+  },
+  {
+    "id": "hn01",
+    "group": "unanswerable",
+    "question": "这个考试报名名额是多少？",
+    "previous": "如何求氢原子跃迁的最短波长？",
+    "required": []
+  },
+  {
+    "id": "hn02",
+    "group": "unanswerable",
+    "question": "选修课是否允许进入实验室过夜？",
+    "required": []
+  }
+]
