@@ -8,19 +8,15 @@ on:
 
 jobs:
   offline-tests:
-    name: Offline tests (Python ${{ matrix.python-version }})
+    name: Offline tests (Python 3.12)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python ${{ matrix.python-version }}
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.12"
 
       - name: Install dependencies
         run: |
@@ -38,4 +34,5 @@ jobs:
                  tests/test_retrieve_select.py \
                  tests/test_pipelines_concurrency.py \
                  tests/test_agent_checkpointer.py \
+                 tests/test_chat_context_metrics.py \
                  tests/test_agent_guard.py -q

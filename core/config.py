@@ -43,6 +43,13 @@ DOWNLOAD_DIR = os.getenv("DOWNLOAD_DIR", os.path.join(PROJECT_ROOT, "downloads")
 CHUNK_SIZE_DEFAULT = int(os.getenv("CHUNK_SIZE", "500"))
 CHUNK_OVERLAP_DEFAULT = int(os.getenv("CHUNK_OVERLAP", "50"))
 TOP_K_DEFAULT = int(os.getenv("TOP_K", "3"))
+CHAT_CONTEXT_METRICS = os.getenv("CHAT_CONTEXT_METRICS", "0").strip().lower() in (
+    "1", "true", "yes",
+)
+RAG_FOLLOWUP_CONTEXT = os.getenv("RAG_FOLLOWUP_CONTEXT", "0").strip().lower() in (
+    "1", "true", "yes",
+)
+RAG_REFERENCE_CHAR_BUDGET = int(os.getenv("RAG_REFERENCE_CHAR_BUDGET", "0"))
 
 # Embedding 接口单次批量上限（阿里百炼为 10）
 EMBED_BATCH_SIZE = int(os.getenv("EMBED_BATCH_SIZE", "10"))
