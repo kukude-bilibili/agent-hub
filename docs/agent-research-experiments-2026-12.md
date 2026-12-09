@@ -117,6 +117,8 @@
 
 ## 复现与上线判断
 
+使用 Python 3.12 创建并激活项目虚拟环境，再运行以下命令。
+
 ```bash
 python -m pytest -q
 python -m tools.evaluate_campus_rag
@@ -136,7 +138,7 @@ python -m tools.evaluate_campus_rag --holdout --provider-embeddings \
 以下命令用独立环境复现框架替换，避免修改项目的依赖锁定。
 
 ```bash
-python -m venv .venv-deepagents-eval
+python3.12 -m venv .venv-deepagents-eval
 .venv-deepagents-eval/bin/python -m pip install \
   'deepagents==0.7.43' 'langchain==1.5.3' 'langgraph==1.3.0'
 .venv-deepagents-eval/bin/python -m tools.evaluate_agent_runtime --trials 12
